@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bilgi Arenası</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #edf5ff;
+    color: #183454;
+    text-align: center;
+}
+
+header {
+    background: white;
+    padding: 22px;
+    box-shadow: 0 3px 15px #cbd9eb;
+}
+
+header h1 {
+    color: #1677df;
+    margin: 5px;
+}
+
+.container {
+    max-width: 650px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 30px 20px;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px #d2e0f2;
+}
+
+button {
+    border: none;
+    background: #237de5;
+    color: white;
+    padding: 15px 20px;
+    margin: 8px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 16px;
+    width: 90%;
+    max-width: 400px;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #105ab5;
+    transform: scale(1.02);
+}
+
+.answer {
+    background: #eaf3ff;
+    color: #183454;
+    border: 2px solid #d5e6fa;
+}
+
+.answer:hover {
+    background: #cfe4ff;
+}
+
+#progress {
+    background: #dce9f8;
+    height: 12px;
+    border-radius: 20px;
+    margin: 20px 0;
+    overflow: hidden;
+}
+
+#bar {
+    height: 100%;
+    background: #2385ed;
+    width: 0%;
+    transition: 0.3s;
+}
+
+#result {
+    font-size: 23px;
+    color: #1677df;
+    font-weight: bold;
+}
+
+.hidden {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🏆 WUİZMOTOR</h1>
+    <p>Bilgini test et, zirveye ulaş!</p>
+</header>
+
+<div class="container">
+
+<div class="card" id="welcome">
+    <h2>WUİZMOTOR Hoş Geldin!</h2>
+    <p>Genel kültür, otomobil, Ford Focus ve teknoloji soruları seni bekliyor.</p>
+    <h3>Hazır mısın?</h3>
+    <button onclick="startQuiz()">YARIŞMAYA BAŞLA 🚀</button>
+</div>
+
+<div class="card hidden" id="quiz">
+    <p id="number"></p>
+    <div id="progress"><div id="bar"></div></div>
+    <h2 id="question"></h2>
+    <div id="answers"></div>
+    <p id="feedback"></p>
+    <button id="next" class="hidden" onclick="nextQuestion()">SONRAKİ SORU →</button>
+</div>
+
+<div class="card hidden" id="finish">
+    <h2>🏆 Yarışma Tamamlandı!</h2>
+    <p>Toplam puanın:</p>
+    <div id="result"></div>
+    <p id="message"></p>
+    <button onclick="startQuiz()">TEKRAR YARIŞ</button>
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+{
+q: "Ford Focus hangi otomobil markasına aittir?",
+a: ["Volkswagen", "Ford", "Renault", "Toyota"],
+c: 1
+},
+{
+q: "Türkiye'nin başkenti neresidir?",
+a: ["İstanbul", "İzmir", "Ankara", "Bursa"],
+c: 2
+},
+{
+q: "Ford Focus ilk olarak hangi yıl Avrupa'da satışa sunuldu?",
+a: ["1995", "1998", "2005", "2010"],
+c: 1
+},
+{
+q: "Bir otomobilde turbo ne işe yarar?",
+a: ["Motorun hava beslemesini artırır", "Yakıt deposunu büyütür", "Lastikleri soğutur", "Frenleri değiştirir"],
+c: 0
+},
+{
+q: "Bilgisayarın beyni olarak bilinen parça hangisidir?",
+a: ["RAM", "Ekran", "İşlemci", "Klavye"],
+c: 2
+},
+{
+q: "Ford Focus'un bazı nesillerinde hangi kasa tipi sunulmuştur?",
+a: ["Hatchback", "Minibüs", "Kamyon", "Traktör"],
+c: 0
+},
+{
+q: "Motor yağının temel görevlerinden biri nedir?",
+a: ["Lastikleri şişirmek", "Sürtünmeyi azaltmak", "Farları yakmak", "Camları temizlemek"],
+c: 1
+},
+{
+q: "Dünyanın doğal uydusu hangisidir?",
+a: ["Mars", "Güneş", "Ay", "Venüs"],
+c: 2
+},
+{
+q: "Dizel motorlarda yakıtın yanması temel olarak neyle başlar?",
+a: ["Buji kıvılcımıyla", "Sıkıştırma sonucu oluşan yüksek sıcaklıkla", "Elektrik motoruyla", "Radyatörle"],
+c: 1
+},
+{
+q: "Otomobilde ABS sistemi ne işe yarar?",
+a: ["Frenleme sırasında tekerleklerin kilitlenmesini önlemeye yardımcı olur", "Motor gücünü artırır", "Yakıtı soğutur", "Vites değiştirir"],
+c: 0
+}
+];
+
+let current = 0;
+let score = 0;
+let locked = false;
+
+function startQuiz() {
+    current = 0;
+    score = 0;
+
+    document.getElementById("welcome").classList.add("hidden");
+    document.getElementById("finish").classList.add("hidden");
+    document.getElementById("quiz").classList.remove("hidden");
+
+    showQuestion();
+}
+
+function showQuestion() {
+    locked = false;
+
+    const q = questions[current];
+
+    document.getElementById("number").innerText =
+        "Soru " + (current + 1) + " / " + questions.length;
+
+    document.getElementById("question").innerText = q.q;
+
+    document.getElementById("bar").style.width =
+        (current / questions.length * 100) + "%";
+
+    document.getElementById("feedback").innerText = "";
+    document.getElementById("next").classList.add("hidden");
+
+    const answers = document.getElementById("answers");
+    answers.innerHTML = "";
+
+    q.a.forEach((answer, index) => {
+        const btn = document.createElement("button");
+        btn.innerText = answer;
+        btn.className = "answer";
+        btn.onclick = () => checkAnswer(index);
+        answers.appendChild(btn);
+    });
+}
+
+function checkAnswer(index) {
+    if (locked) return;
+    locked = true;
+
+    const q = questions[current];
+    const buttons = document.querySelectorAll(".answer");
+
+    if (index === q.c) {
+        score += 10;
+        document.getElementById("feedback").innerText =
+            "🎉 Doğru cevap! +10 puan";
+    } else {
+        document.getElementById("feedback").innerText =
+            "❌ Yanlış cevap! Doğru cevap: " + q.a[q.c];
+    }
+
+    buttons.forEach(btn => btn.disabled = true);
+
+    document.getElementById("next").classList.remove("hidden");
+
+    if (current === questions.length - 1) {
+        document.getElementById("next").innerText = "SONUÇLARI GÖR 🏆";
+    } else {
+        document.getElementById("next").innerText = "SONRAKİ SORU →";
+    }
+}
+
+function nextQuestion() {
+    current++;
+
+    if (current < questions.length) {
+        showQuestion();
+    } else {
+        finishQuiz();
+    }
+}
+
+function finishQuiz() {
+    document.getElementById("quiz").classList.add("hidden");
+    document.getElementById("finish").classList.remove("hidden");
+
+    document.getElementById("bar").style.width = "100%";
+    document.getElementById("result").innerText =
+        score + " / 100 PUAN";
+
+    let message = "";
+
+    if (score === 100) {
+        message = "Mükemmel! Bütün soruları bildin! 🏆";
+    } else if (score >= 70) {
+        message = "Harika! Çok iyi gidiyorsun! 🎉";
+    } else if (score >= 40) {
+        message = "Güzel! Biraz daha çalışabilirsin. 💪";
+    } else {
+        message = "Pes etme! Tekrar dene! 🚀";
+    }
+
+    document.getElementById("message").innerText = message;
+}
+
+</script>
+
+</body>
+</html>
